@@ -33,6 +33,10 @@ bool VoidCallRemoval::canMutate(llvm::Instruction *instruction) {
   if (!call->getCalledFunction()) {
     return false;
   }
+  /// The code after a noreturn call is unreachable
+  if (call->doesNotReturn()) {
+    return false;
+  }
   assert(call->getFunctionType()->getReturnType());
   if (call->getFunctionType()->getReturnType()->getTypeID() != llvm::Type::VoidTyID) {
     return false;

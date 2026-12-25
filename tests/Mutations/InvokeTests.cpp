@@ -122,3 +122,13 @@ TEST_F(InvokeTest, replaceCall) {
   ASSERT_NE(constant, nullptr);
   ASSERT_EQ(constant->getZExtValue(), 15U);
 }
+
+TEST_F(InvokeTest, noreturn) {
+  build(llvm::Type::getVoidTy(context));
+  RemoveVoidFunctionCall mutator;
+  ASSERT_TRUE(mutator.canMutate(other));
+  other->setDoesNotReturn();
+  ASSERT_FALSE(mutator.canMutate(other));
+  invoke->getCalledFunction()->setDoesNotReturn();
+  ASSERT_FALSE(mutator.canMutate(invoke));
+}
