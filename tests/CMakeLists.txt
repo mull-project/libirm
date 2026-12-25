@@ -7,6 +7,7 @@ set (SOURCES
   Mutations/ConstantReplacementTests.cpp
   Mutations/DebugLocationTests.cpp
   Mutations/InstrinsicReplacementTests.cpp
+  Mutations/InvokeTests.cpp
   Mutations/NegateTruncReplacementTests.cpp
   Mutations/NegateXORReplacementTests.cpp
   Mutations/StoreValueReplacementTests.cpp
