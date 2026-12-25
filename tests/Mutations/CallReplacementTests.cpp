@@ -131,3 +131,18 @@ TEST(CallReplacement, mutate_boolCall_zero) {
   ASSERT_TRUE(constant->getType()->isIntegerTy(1));
   ASSERT_TRUE(constant->isZero());
 }
+
+TEST(CallReplacement, noreturn) {
+  llvm::LLVMContext context;
+  llvm::Module module("test", context);
+  auto functionType = llvm::FunctionType::get(llvm::Type::getInt32Ty(context), false);
+  auto function =
+      llvm::Function::Create(functionType, llvm::Function::InternalLinkage, "test", module);
+  auto basicBlock = llvm::BasicBlock::Create(context, "entry", function);
+  auto call = llvm::CallInst::Create(function, {}, "", basicBlock);
+
+  IntCallReplacement mutator(0);
+  ASSERT_TRUE(mutator.canMutate(call));
+  call->setDoesNotReturn();
+  ASSERT_FALSE(mutator.canMutate(call));
+}

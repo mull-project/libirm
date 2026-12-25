@@ -39,6 +39,10 @@ bool CallReplacement::canMutate(llvm::Instruction *instruction) {
   if (call->getCalledFunction()->getIntrinsicID() != llvm::Intrinsic::ID(0)) {
     return false;
   }
+  /// The code after a noreturn call is unreachable
+  if (call->doesNotReturn()) {
+    return false;
+  }
   assert(call->getFunctionType());
   assert(call->getFunctionType()->getReturnType());
   auto returnType = call->getFunctionType()->getReturnType();

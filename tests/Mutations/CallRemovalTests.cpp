@@ -91,3 +91,25 @@ TEST(CallRemoval, mutate) {
   mutator.mutate(callVoid);
   ASSERT_TRUE(basicBlock->empty());
 }
+
+TEST(CallRemoval, noreturn) {
+  llvm::LLVMContext context;
+  llvm::Module module("test", context);
+  auto functionType = llvm::FunctionType::get(llvm::Type::getVoidTy(context), false);
+  auto function =
+      llvm::Function::Create(functionType, llvm::Function::InternalLinkage, "test", module);
+  auto basicBlock = llvm::BasicBlock::Create(context, "entry", function);
+  auto call = llvm::CallInst::Create(function, {}, "", basicBlock);
+  auto trap = llvm::Intrinsic::ID(llvm::Intrinsic::trap);
+#if LLVM_VERSION_MAJOR >= 20
+  auto trapFunction = llvm::Intrinsic::getOrInsertDeclaration(&module, trap);
+#else
+  auto trapFunction = llvm::Intrinsic::getDeclaration(&module, trap);
+#endif
+  auto callTrap = llvm::CallInst::Create(trapFunction, {}, "", basicBlock);
+
+  ASSERT_TRUE(RemoveVoidFunctionCall().canMutate(call));
+  ASSERT_FALSE(RemoveVoidIntrinsicsCall().canMutate(callTrap));
+  call->setDoesNotReturn();
+  ASSERT_FALSE(RemoveVoidFunctionCall().canMutate(call));
+}
