@@ -15,6 +15,7 @@
 //
 
 #include "irm/Mutations/CallReplacement.h"
+#include "irm/EraseCall.h"
 #include <llvm/IR/Instructions.h>
 
 using namespace irm;
@@ -25,10 +26,7 @@ CallReplacement::CallReplacement(ConstValueConstructor *constConstructor,
 
 bool CallReplacement::canMutate(llvm::Instruction *instruction) {
   assert(instruction);
-  if (instruction->getOpcode() != llvm::Instruction::Call) {
-    return false;
-  }
-  auto *call = llvm::dyn_cast<llvm::CallInst>(instruction);
+  auto *call = getCallOrInvoke(instruction);
   if (!call) {
     return false;
   }
@@ -53,10 +51,10 @@ bool CallReplacement::canMutate(llvm::Instruction *instruction) {
 
 void CallReplacement::mutate(llvm::Instruction *instruction) {
   assert(instruction);
-  auto *call = llvm::dyn_cast<llvm::CallInst>(instruction);
+  auto *call = getCallOrInvoke(instruction);
   auto replacement = constConstructor->constructValue(call);
-  instruction->replaceAllUsesWith(replacement);
-  instruction->eraseFromParent();
+  call->replaceAllUsesWith(replacement);
+  eraseCall(call);
 }
 
 std::string CallReplacement::describeReplacement(llvm::Instruction *instruction) {

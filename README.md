@@ -127,6 +127,7 @@ CallReplacement(ConstValueConstructor *constConstructor, llvm::Type::TypeID retu
 Replaces a call with return type `returnTypeId` with a constant provided by `ConstValueConstructor`.
 
 For example, `irm::IntCallReplacement mutation(42)` replaces `call i32 @bar()` with `42`.
+An `invoke` is also replaced with a branch to its normal destination.
 
 You can find the list of predefined mutations at [`CallReplacement.h`](include/irm/Mutations/CallReplacement.h).
 
@@ -236,7 +237,7 @@ irm::StoreValueReplacement halfReplacement(new FloatingValueConstructor(18.f),
 VoidCallRemoval(bool onlyIntrinsics)
 ```
 
-Removes a call to a `void` function or intrinsic. There are two shortcut classes `RemoveVoidFunctionCall` and `RemoveVoidIntrinsicsCall`, that remove only function calls and only intrinsics, respectively.
+Removes a call to a `void` function or intrinsic. An `invoke` is replaced with a branch to its normal destination. There are two shortcut classes `RemoveVoidFunctionCall` and `RemoveVoidIntrinsicsCall`, that remove only function calls and only intrinsics, respectively.
 
 ## Contributing
 

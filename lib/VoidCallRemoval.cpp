@@ -15,6 +15,7 @@
 //
 
 #include "irm/Mutations/VoidCallRemoval.h"
+#include "irm/EraseCall.h"
 #include <llvm/IR/Instructions.h>
 #include <llvm/IR/Intrinsics.h>
 
@@ -24,10 +25,10 @@ VoidCallRemoval::VoidCallRemoval(bool onlyIntrinsics) : onlyIntrinsics(onlyIntri
 
 bool VoidCallRemoval::canMutate(llvm::Instruction *instruction) {
   assert(instruction);
-  if (instruction->getOpcode() != llvm::Instruction::Call) {
+  llvm::CallBase *call = getCallOrInvoke(instruction);
+  if (!call) {
     return false;
   }
-  llvm::CallInst *call = llvm::dyn_cast<llvm::CallInst>(instruction);
   /// Do not touch indirect calls
   if (!call->getCalledFunction()) {
     return false;
@@ -48,5 +49,5 @@ bool VoidCallRemoval::canMutate(llvm::Instruction *instruction) {
 void VoidCallRemoval::mutate(llvm::Instruction *instruction) {
   assert(instruction);
   assert(canMutate(instruction));
-  instruction->eraseFromParent();
+  eraseCall(getCallOrInvoke(instruction));
 }
